@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foreseerr</title>
+<link rel="icon" type="image/png" sizes="64x64" href="/static/icon-64.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/icon-32.png">
+<link rel="apple-touch-icon" href="/static/icon-180.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#050817">
+<meta property="og:title" content="Foreseerr">
+<meta property="og:description" content="See what's coming before Seerr can. Request upcoming anime, TV shows and movies the moment they're announced.">
+<meta property="og:image" content="/static/banner.webp">
+<style>
+:root{
+  --bg:#050817;--bg2:#0a0f27;--card:#0d1331;--card2:#131a40;--line:#1b2452;--line2:#28336d;
+  --text:#e9ecff;--muted:#8f9ac6;--faint:#5b6596;
+  --accent:#8b5cf6;--accent2:#3b82f6;--glow:#38bdf8;--green:#22c55e;--red:#ef4444;--amber:#f5a524;--cyan:#38bdf8;
+  --grad:linear-gradient(135deg,#8b5cf6 0%,#5b6cf9 50%,#3b82f6 100%);
+  --radius:14px;--shadow:0 1px 0 rgba(160,180,255,.05) inset,0 10px 28px rgba(0,0,10,.45);
+}
+*{box-sizing:border-box}
+html,body{margin:0;color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+html{background:radial-gradient(1100px 520px at 8% -8%,rgba(139,92,246,.20),transparent 60%),radial-gradient(900px 480px at 100% 0,rgba(59,130,246,.16),transparent 60%),radial-gradient(1400px 380px at 50% 112%,rgba(56,189,248,.16),transparent 70%),var(--bg);background-attachment:fixed;min-height:100%}
+body{background:transparent;min-height:100vh}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.wrap{max-width:1440px;margin:0 auto;padding:0 28px 60px}
+
+/* header */
+header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(5,8,23,.74);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(56,189,248,.06)}
+.hbar{max-width:1440px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.01em}
+.logo .mark{width:34px;height:34px;border-radius:9px;display:block;box-shadow:0 0 18px rgba(56,189,248,.35)}
+.logo .name{background:linear-gradient(90deg,#fff,#c9d4ff);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.15}
+.logo .words{display:flex;flex-direction:column}
+.logo .tag{font-size:11.5px;font-weight:500;letter-spacing:.01em;background:linear-gradient(90deg,#a5b4fc,#7dd3fc);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.3;white-space:nowrap}
+@media (max-width:640px){.logo .tag{display:none}}
+.meta{color:var(--muted);font-size:12.5px;display:flex;gap:14px;flex-wrap:wrap}
+.meta b{color:var(--text);font-weight:500}
+.spacer{flex:1}
+.btn{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:10px;background:var(--card2);border:1px solid var(--line2);font-weight:500;font-size:13px;transition:.15s}
+.btn:hover{border-color:#3a4890;background:#18204d}
+.btn.primary{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 4px 18px rgba(91,108,249,.35)}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn[disabled]{opacity:.55;cursor:default}
+.spin{width:13px;height:13px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp 0.8s linear infinite;display:none}
+.running .spin{display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.dry{background:rgba(245,165,36,.15);color:var(--amber);border:1px solid rgba(245,165,36,.35);border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:600}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:26px 0 22px}
+.stat{background:linear-gradient(180deg,rgba(19,26,64,.85),rgba(10,15,39,.85));border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);cursor:pointer;transition:.15s;position:relative;overflow:hidden}
+.stat:hover{border-color:var(--line2);transform:translateY(-1px)}
+.stat .n{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.stat .l{color:var(--muted);font-size:12.5px;margin-top:2px}
+.stat::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c,var(--accent));box-shadow:0 0 12px var(--c,var(--accent))}
+
+/* toolbar */
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px}
+.tabs{display:flex;gap:4px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:4px;overflow-x:auto;max-width:100%}
+.tab{padding:7px 12px;border-radius:9px;color:var(--muted);font-weight:500;font-size:13px;white-space:nowrap;display:flex;gap:7px;align-items:center;transition:.15s}
+.tab:hover{color:var(--text)}
+.tab.on{background:var(--card2);color:var(--text);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 2px 8px rgba(0,0,0,.3)}
+.tab .c{font-size:11.5px;padding:1px 7px;border-radius:999px;background:var(--line);color:var(--muted)}
+.tab.on .c{background:rgba(139,92,246,.22);color:#c4b5fd}
+.search{flex:1;min-width:220px;position:relative}
+.search input{width:100%;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--bg2);color:var(--text);padding:0 12px 0 36px;font:inherit;outline:none;transition:.15s}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(139,92,246,.18)}
+.search svg{position:absolute;left:12px;top:11px;color:var(--faint)}
+.seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:3px}
+.seg button{padding:6px 11px;border-radius:8px;color:var(--muted);font-size:12.5px;font-weight:500}
+.seg button.on{background:var(--card2);color:var(--text)}
+select{height:38px;border-radius:11px;border:1px solid var(--line);background:var(--bg2);color:var(--text);padding:0 10px;font:inherit;font-size:13px;outline:none}
+
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:14px}
+@media (max-width:520px){.grid{grid-template-columns:1fr}.wrap,.hbar{padding-left:14px;padding-right:14px}}
+.card{display:flex;gap:14px;background:linear-gradient(180deg,rgba(15,21,52,.92),rgba(10,14,38,.92));border:1px solid var(--line);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow);transition:border-color .15s,transform .15s,opacity .25s;min-height:168px}
+.card:hover{border-color:#34448c;box-shadow:var(--shadow),0 0 0 1px rgba(56,189,248,.08),0 8px 30px rgba(59,130,246,.12)}
+.card.out{opacity:0;transform:scale(.97)}
+.poster{flex:0 0 100px;height:144px;border-radius:10px;overflow:hidden;background:linear-gradient(135deg,#18204d,#0c1233);position:relative;display:grid;place-items:center;color:var(--faint);font-size:28px}
+.poster img{width:100%;height:100%;object-fit:cover;display:block}
+.poster .kind{position:absolute;left:6px;top:6px;font-size:10px;font-weight:700;letter-spacing:.04em;padding:2px 6px;border-radius:6px;background:rgba(5,8,23,.8);backdrop-filter:blur(4px)}
+.kind.anime{color:#c4b5fd}.kind.tv{color:#86efac}.kind.movie{color:#7dd3fc}
+.body{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{display:flex;gap:8px;align-items:flex-start}
+.title{font-weight:650;font-size:15px;line-height:1.3;letter-spacing:-.01em;flex:1;min-width:0}
+.title a:hover{color:#93c5fd}
+.alt{color:var(--muted);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{flex:none;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;border:1px solid;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}
+.chip{font-size:11.5px;color:#b9c2e6;background:var(--card2);border:1px solid var(--line);padding:2px 8px;border-radius:7px;display:inline-flex;gap:5px;align-items:center}
+.chip.date{color:#e7e9f0}
+.chip.lab{font-weight:600;cursor:help}
+.aka{display:inline-block;margin-left:6px;vertical-align:2px;font-size:10px;font-weight:700;letter-spacing:.04em;color:var(--muted);border:1px solid var(--line2);border-radius:6px;padding:0 5px;cursor:help}
+.aka:hover{color:var(--text);border-color:#4655a8}
+#tip{position:fixed;z-index:100;max-width:300px;background:#0b1030;border:1px solid var(--line2);border-radius:10px;padding:9px 11px;font-size:12.5px;line-height:1.45;color:var(--text);box-shadow:0 12px 32px rgba(0,0,0,.55);pointer-events:none;white-space:pre-line;opacity:0;transition:opacity .12s}
+#tip.on{opacity:1}
+#tip b{color:#fff}
+.chip.match{color:#fde68a;background:rgba(245,165,36,.12);border-color:rgba(245,165,36,.4);font-weight:600}
+.ov{color:var(--muted);font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.note{color:var(--faint);font-size:11.5px;margin-top:4px}
+.actions{display:flex;gap:8px;margin-top:auto;padding-top:10px;align-items:center}
+.act{height:30px;padding:0 12px;border-radius:9px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--card2);transition:.15s}
+.act.add{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.4);color:#86efac}
+.act.add:hover{background:rgba(34,197,94,.24)}
+.act.skip{color:#fca5a5;border-color:rgba(239,68,68,.35);background:rgba(239,68,68,.08)}
+.act.skip:hover{background:rgba(239,68,68,.18)}
+.act.undo:hover{border-color:#4655a8}
+.act[disabled]{opacity:.5;pointer-events:none}
+.tvdb{margin-left:auto;font-size:11.5px;color:var(--faint)}
+.tvdb.ok{color:#7dd3a0}
+
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:70px 0}
+.empty .e{font-size:40px;margin-bottom:8px}
+.more{display:flex;justify-content:center;margin-top:20px}
+
+/* toast */
+.toasts{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:90;align-items:center}
+.toast{background:#121a44;border:1px solid var(--line2);border-radius:12px;padding:10px 12px 10px 16px;box-shadow:0 12px 32px rgba(0,0,0,.5);display:flex;gap:14px;align-items:center;animation:up .2s ease-out;font-size:13.5px}
+.toast button{color:#93c5fd;font-weight:600;padding:4px 8px;border-radius:7px}
+.toast button:hover{background:rgba(139,92,246,.15)}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.skel{background:linear-gradient(90deg,var(--card) 0,var(--card2) 50%,var(--card) 100%);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:var(--radius);height:168px;border:1px solid var(--line)}
+@keyframes sh{to{background-position:-200% 0}}
+
+/* sign-in */
+.login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.lcard{width:min(640px,100%);background:linear-gradient(180deg,rgba(13,19,49,.92),rgba(8,12,34,.95));border:1px solid var(--line2);border-radius:22px;overflow:hidden;text-align:center;box-shadow:0 24px 70px rgba(0,0,10,.6),0 0 60px rgba(59,130,246,.12)}
+.lcard .banner{display:block;width:100%;aspect-ratio:3.2/1;object-fit:cover;border-bottom:1px solid var(--line2)}
+.lcard .lbody{padding:26px 30px 30px}
+.lcard h1{margin:0 0 6px;font-size:26px;letter-spacing:-.02em}
+.lcard p{color:var(--muted);margin:0 0 22px}
+.plexbtn{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 22px;border-radius:12px;background:#e5a00d;color:#1a1a1a;font-weight:700;font-size:15px;transition:.15s}
+.plexbtn:hover{filter:brightness(1.08)}
+.denied{margin:0 0 18px;padding:10px 12px;border-radius:10px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.35);color:#fca5a5;font-size:13px;text-align:left}
+.fine{color:var(--faint);font-size:12px;margin-top:18px}
+/* user chip */
+.me{display:flex;align-items:center;gap:9px;padding:4px 6px 4px 4px;border-radius:999px;border:1px solid var(--line2);background:var(--card2)}
+.me img,.me .av{width:26px;height:26px;border-radius:50%;object-fit:cover;background:var(--line2);display:grid;place-items:center;font-size:12px;font-weight:700}
+.me .nm{font-size:13px;font-weight:500;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me .role{font-size:10.5px;color:#c4b5fd;background:rgba(139,92,246,.18);padding:1px 6px;border-radius:999px}
+.me button{color:var(--muted);font-size:12px;padding:3px 8px;border-radius:999px}
+.me button:hover{color:var(--text);background:var(--line)}
+.act.req{background:linear-gradient(135deg,rgba(139,92,246,.25),rgba(91,141,239,.25));border-color:rgba(139,92,246,.55);color:#d6d0ff}
+.act.req:hover{filter:brightness(1.15)}
+.reqs{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.rq{font-size:11px;padding:2px 7px;border-radius:7px;background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.3);color:#cfc8ff}
+.mine{font-size:12px;color:#cfc8ff}
+.intro{color:var(--muted);margin:22px 0 0;font-size:13.5px}
+.hide{display:none!important}
+/* slogan + how it works */
+.slogan{margin:0 0 8px;font-size:25px;letter-spacing:-.02em;font-weight:750;background:linear-gradient(90deg,#fff 0%,#c7d2fe 45%,#7dd3fc 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 24px;text-align:left}
+.step{background:rgba(19,26,64,.6);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.step .i{font-size:18px}
+.step b{display:block;font-size:13px;margin:4px 0 2px}
+.step span{display:block;color:var(--muted);font-size:12px;line-height:1.4}
+@media (max-width:560px){.steps{grid-template-columns:1fr}}
+.works{color:var(--faint);font-size:12px;margin-top:6px}
+.works b{color:var(--muted);font-weight:600}
+/* easter eggs */
+.orb{position:fixed;z-index:60;width:34px;height:34px;border-radius:50%;cursor:pointer;border:0;padding:0;
+  background:radial-gradient(circle at 34% 30%,#fff7d6 0 8%,#ffcf5a 22%,#ff9a1f 60%,#d9640a 100%);
+  box-shadow:0 0 18px rgba(255,170,40,.75),0 0 40px rgba(255,140,20,.35);animation:orbfloat 3s ease-in-out infinite}
+.orb svg{position:absolute;inset:0;margin:auto}
+.orb:hover{filter:brightness(1.15)}
+@keyframes orbfloat{50%{margin-top:-8px}}
+.orbs{position:fixed;left:18px;bottom:18px;z-index:55;display:flex;gap:5px}
+.orbs i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff7d6 0 10%,#ffcf5a 30%,#ff9a1f 70%);box-shadow:0 0 8px rgba(255,170,40,.6)}
+.orbs i.no{background:rgba(255,255,255,.08);box-shadow:none;border:1px dashed rgba(255,200,120,.35)}
+#eyepiece{position:fixed;inset:0;z-index:80;pointer-events:none;display:none;
+  background:radial-gradient(circle 190px at var(--ex,50%) var(--ey,50%),transparent 0 96%,rgba(125,211,252,.55) 97%,rgba(2,4,14,.96) 100%)}
+#eyepiece.on{display:block}
+.roll{animation:roll 1.1s cubic-bezier(.45,.05,.35,1)}
+@keyframes roll{to{transform:rotate(360deg)}}
+.shake{animation:shake .5s}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.ultra .stat{animation:ultra .9s ease-out}
+@keyframes ultra{40%{transform:translateY(-6px) scale(1.04);box-shadow:0 0 30px rgba(56,189,248,.5)}}
+#sky{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;display:block}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="eyepiece"></div>
+<div id="login" class="login hide">
+  <div class="lcard">
+    <img class="banner" src="/static/banner.webp" alt="Foreseerr">
+    <div class="lbody">
+    <h2 class="slogan">Spot it before it's out.</h2>
+    <p>Foreseerr watches for newly announced anime, TV shows and movies, long before Seerr can find them. Request one now and it's handed to Seerr the moment it's listed.</p>
+    <div class="steps">
+      <div class="step"><div class="i">🔭</div><b>Spotted</b><span>Announced on AniList or TMDB? It shows up here, often months early.</span></div>
+      <div class="step"><div class="i">✋</div><b>Requested</b><span>Hit Request. Foreseerr holds it until Seerr can take it.</span></div>
+      <div class="step"><div class="i">📥</div><b>Delivered</b><span>Seerr files it, Sonarr/Radarr grab it on release, and <span class="botname">you get</span> a heads-up when it's ready.</span></div>
+    </div>
+    <div id="denied" class="denied hide"></div>
+    <a class="plexbtn" href="/auth/login">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 2h6l8 10-8 10H4l8-10z"/></svg>
+      Sign in with Plex</a>
+    <div class="fine">Uses the same Plex account as Seerr.</div>
+    <div class="works">Works alongside <b>Seerr</b>, <b>Sonarr</b> and <b>Radarr</b>, not instead of them.</div>
+    </div>
+  </div>
+</div>
+
+<div id="app" class="hide">
+<header>
+  <div class="hbar">
+    <div class="logo"><img class="mark" src="/static/icon-64.png" alt=""><div class="words"><span class="name">Foreseerr</span><span class="tag">Spot it before it's out.</span></div></div>
+    <div class="meta" id="meta"></div>
+    <div class="spacer"></div>
+    <button class="btn primary hide" id="run"><span class="spin"></span><span id="runl">Scrape &amp; match now</span></button>
+    <div class="me" id="me"></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="intro hide" id="intro">Shows announced but not out yet. Hit <b>Request</b> and Foreseerr sends it to Seerr for you as soon as it's listed; you'll get a message<span class="botfrom"></span> along the way.</div>
+  <div class="stats" id="stats"></div>
+  <div class="toolbar">
+    <div class="tabs" id="tabs"></div>
+  </div>
+  <div class="toolbar">
+    <label class="search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" placeholder="Search titles, studios, genres…  ( / )" autocomplete="off">
+    </label>
+    <div class="seg" id="kind">
+      <button data-k="all" class="on">All</button><button data-k="anime">Anime</button><button data-k="tv">TV</button><button data-k="movie">Movies</button>
+    </div>
+    <select id="type"><option value="">All types</option></select>
+    <select id="sort">
+      <option value="pop">Most popular</option>
+      <option value="match">Best match for me</option>
+      <option value="date">Release date</option>
+      <option value="recent">Recently changed</option>
+      <option value="title">Title A–Z</option>
+    </select>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="more" id="more"></div>
+</div>
+</div>
+<div class="toasts" id="toasts"></div>
+<div id="tip"></div>
+
+<script>
+const ADMIN_TABS = [
+  {id:"all",     label:"All",              fn:()=>true},
+  {id:"foryou",  label:"✨ For you",        fn:it=>it.match && it.match.score>=(S.data.taste_min||60)},
+  {id:"decide",  label:"To decide",        st:["undecided","pending","new","backlog"]},
+  {id:"requests",label:"Friends' requests",fn:it=>it.requests&&it.requests.length},
+  {id:"approved",label:"Approved",         st:["approved","listed"]},
+  {id:"added",   label:"Added",            st:["added"]},
+  {id:"skipped", label:"Skipped",          st:["skipped"]},
+  {id:"quiet",   label:"Less popular",     st:["quiet"]},
+  {id:"covered", label:"Already have",     st:["covered"]},
+  {id:"expired", label:"Expired",          st:["expired"]},
+  {id:"cancelled",label:"Cancelled",       st:["cancelled"]},
+];
+const ONITSWAY = new Set(["approved","listed","added"]);
+const USER_TABS = [
+  {id:"all",   label:"All", fn:()=>true},
+  {id:"foryou",  label:"✨ For you", fn:it=>it.match && it.match.score>=(S.data.taste_min||60)},
+  {id:"soon",  label:"Coming soon", fn:it=>!it.mine},
+  {id:"mine",  label:"My requests", fn:it=>!!it.mine},
+  {id:"anime", label:"Popular anime", fn:it=>it.anime && it.status!=="quiet" && !it.mine},
+];
+const MOVIE_STATUS = { approved:["Waiting for TMDB match","#8b5cf6"], listed:["On Radarr list","#3b82f6"],
+  added:["In Radarr","#22c55e"], covered:["Already in Radarr","#22c55e"] };
+const STATUS = {
+  undecided:["Undone · decide","#f5a524"], pending:["DM sent","#38bdf8"], new:["Queued for DM","#38bdf8"],
+  backlog:["First run","#8a93a8"], quiet:["Less popular","#8a93a8"], approved:["Waiting for TheTVDB","#8b5cf6"],
+  listed:["On Sonarr list","#3b82f6"], added:["In Sonarr","#22c55e"], skipped:["Skipped","#ef4444"],
+  covered:["Already in Sonarr","#22c55e"], expired:["Expired","#8a93a8"], cancelled:["Cancelled","#8a93a8"],
+};
+const MINE = { held:["Requested · waiting for listing","#8b5cf6"], filed:["Sent to Seerr","#22c55e"],
+  onitsway:["On its way","#22c55e"], failed:["Request failed","#ef4444"] };
+const RQ = {held:"waiting", filed:"in Seerr", onitsway:"on its way", failed:"failed"};
+const DECIDE = new Set(["undecided","pending","new","backlog","quiet"]);
+const UNDO = new Set(["skipped","approved","listed","expired"]);
+const PAGE = 60;
+let ME = null, TABS = [];
+let S = {items:[], tab:null, kind:"all", sort:"pop", q:"", type:"", shown:PAGE, data:{}};
+const CAT = {demo:["Audience","#f472b6"], premise:["Premise","#60a5fa"], vibe:["Vibe","#a78bfa"], origin:["Origin","#34d399"], source:["Based on","#fbbf24"]};
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inTab = (t,it) => t.fn ? t.fn(it) : t.st.includes(it.status);
+const tabOf = it => TABS.find(t => inTab(t,it));
+const ago = ts => { if(!ts) return "never"; const m=Math.round((Date.now()/1000-ts)/60);
+  return m<1?"just now":m<60?`${m} min ago`:m<1440?`${Math.round(m/60)} h ago`:`${Math.round(m/1440)} d ago`; };
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function when(d){ if(!d) return "TBA"; const p=d.split("-");
+  if(p.length===3) return `${MONTHS[+p[1]-1]} ${+p[2]}, ${p[0]}`; if(p.length===2) return `${MONTHS[+p[1]-1]} ${p[0]}`; return p[0]; }
+function pop(it){ if(it.kind==="tv" || (it.kind==="movie" && !it.anime)) return `TMDB ${it.pop.toFixed(1)}`;
+  return it.pop>=1000 ? `${(it.pop/1000).toFixed(it.pop>=10000?0:1)}k fans` : `${Math.round(it.pop)} fans`; }
+async function post(path, body){
+  const r = await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})});
+  if(r.status===401){ location.reload(); throw new Error("signed out"); }
+  return r.json();
+}
+
+async function boot(){
+  const r = await fetch("/api/me"); const me = await r.json();
+  if(me.bot){ document.querySelectorAll(".botname").forEach(e=>e.textContent=me.bot+" gives you");
+    document.querySelectorAll(".botfrom").forEach(e=>e.textContent=" from "+me.bot); }
+  if(!me.signed_in){
+    const d = new URLSearchParams(location.search).get("denied");
+    if(d){ $("#denied").textContent=d; $("#denied").classList.remove("hide"); history.replaceState(null,"","/"); }
+    $("#login").classList.remove("hide"); return;
+  }
+  ME = me; TABS = me.admin ? ADMIN_TABS : USER_TABS;
+  $("#app").classList.remove("hide");
+  $("#run").classList.toggle("hide", !me.admin);
+  $("#intro").classList.toggle("hide", me.admin);
+  $("#me").innerHTML = (me.avatar?`<img src="${esc(me.avatar)}" alt="" referrerpolicy="no-referrer">`:`<span class="av">${esc((me.name||"?")[0].toUpperCase())}</span>`)
+    + `<span class="nm">${esc(me.name)}</span>${me.admin?'<span class="role">admin</span>':""}<button id="logout">Sign out</button>`;
+  const h = location.hash.slice(1), saved = localStorage.fs_tab;
+  S.tab = [h, saved].find(x => TABS.some(t=>t.id===x)) || (me.admin ? "decide" : "soon");
+  $("#grid").innerHTML=Array(6).fill('<div class="skel"></div>').join("");
+  await load();
+  setInterval(refresh, 60000);
+}
+
+async function load(){
+  const r = await fetch("/api/items"); if(r.status===401) return location.reload();
+  S.data = await r.json(); S.items = S.data.items; S.prevTaste=S.data.taste; render();
+  if(S.data.taste==="building") setTimeout(load, 15000);
+}
+function refresh(){
+  if(document.hidden || S.data.running) return;
+  fetch("/api/items").then(r=>r.json()).then(d=>{ S.data=d;
+    const changed = d.taste!==S.prevTaste || d.items.length!==S.items.length || d.items.some((x,i)=>x.status!==S.items[i]?.status || JSON.stringify(x.mine)!==JSON.stringify(S.items[i]?.mine) || (x.requests||[]).length!==(S.items[i]?.requests||[]).length);
+    S.items=d.items; S.prevTaste=d.taste; renderHeader(); if(changed){ _rank=null; renderStats(); renderTabs(); renderGrid(); } });
+}
+
+function renderHeader(){
+  const d=S.data;
+  $("#meta").innerHTML = ME.admin ? `<span>Last scrape <b>${ago(d.scraped_at)}</b></span><span>Last match <b>${ago(d.matched_at)}</b></span>`
+    + (d.dry_run ? `<span class="dry">DRY RUN</span>` : "") : "";
+  const run=$("#run"); run.classList.toggle("running", !!d.running); run.disabled=!!d.running;
+  $("#runl").textContent = d.running ? "Running…" : "Scrape & match now";
+}
+
+function renderStats(){
+  const c = id => S.items.filter(it=>inTab(TABS.find(t=>t.id===id),it)).length;
+  const cnt = f => S.items.filter(f).length;
+  const tiles = ME.admin ? [
+    {l:"To decide", n:c("decide"), tab:"decide", c:"var(--amber)"},
+    {l:"Friends' requests", n:c("requests"), tab:"requests", c:"var(--cyan)"},
+    {l:"Waiting for a listing", n:cnt(it=>it.status==="approved"), tab:"approved", c:"var(--accent)"},
+    {l:"On Sonarr/Radarr list", n:cnt(it=>it.status==="listed"), tab:"approved", c:"var(--accent2)"},
+    {l:"Added", n:c("added"), tab:"added", c:"var(--green)"},
+  ] : [
+    {l:"Upcoming", n:c("soon"), tab:"soon", c:"var(--accent)"},
+    {l:"My requests", n:c("mine"), tab:"mine", c:"var(--cyan)"},
+    {l:"Sent to Seerr", n:cnt(it=>it.mine && ["filed","onitsway"].includes(it.mine.status)), tab:"mine", c:"var(--green)"},
+    {l:"Already on the way", n:cnt(it=>ONITSWAY.has(it.status)), tab:"soon", c:"var(--amber)"},
+  ];
+  $("#stats").innerHTML = tiles.map(s=>`<div class="stat" style="--c:${s.c}" data-tab="${s.tab}"><div class="n">${s.n}</div><div class="l">${s.l}</div></div>`).join("");
+}
+
+function renderTabs(){
+  $("#tabs").innerHTML = TABS.map(t=>{
+    const n=S.items.filter(it=>inTab(t,it)).length;
+    return `<button class="tab ${t.id===S.tab?"on":""}" data-tab="${t.id}">${t.label}<span class="c">${n}</span></button>`;
+  }).join("");
+}
+
+let _rank=null;
+function rank(it){
+  if(!_rank){ _rank=new Map(); for(const k of ["anime","tv","movie"]){ const l=S.items.filter(x=>x.kind===k).sort((a,b)=>a.pop-b.pop);
+    l.forEach((x,i)=>_rank.set(x.key,l.length>1?i/(l.length-1):1)); } }
+  return _rank.get(it.key)||0;
+}
+function visible(){
+  const t=TABS.find(t=>t.id===S.tab); const q=S.q.trim().toLowerCase();
+  let list=S.items.filter(it=>inTab(t,it) && (S.kind==="all"||(S.kind==="anime"?it.anime:it.kind===S.kind)) && (!S.type||(it.labels||[]).some(l=>l.t===S.type)));
+  if(q) list=list.filter(it=>[it.title,...it.alts,...(it.aka||[]),it.studio,...it.genres,...(it.labels||[]).map(l=>l.t),it.reason||"",...(it.requests||[]).map(r=>r.name)].join(" ").toLowerCase().includes(q));
+  const sorts = { date:(a,b)=>(a.start||"9999").localeCompare(b.start||"9999"),
+    recent:(a,b)=>(b.updated||0)-(a.updated||0), title:(a,b)=>a.title.localeCompare(b.title),
+    pop:(a,b)=>(a.kind===b.kind) ? b.pop-a.pop : rank(b)-rank(a),
+    match:(a,b)=>((b.match&&b.match.score)||-1)-((a.match&&a.match.score)||-1) || b.pop-a.pop };
+  return list.sort(sorts[S.sort]);
+}
+
+function pillFor(it){
+  if(!ME.admin){
+    if(it.mine) return MINE[it.mine.status] || [it.mine.status,"#8a93a8"];
+    if(ONITSWAY.has(it.status)) return ["On its way","#22c55e"];
+    return null;
+  }
+  const movie = it.kind==="movie";
+  if(it.status==="listed" && it.queue>0) return [`Queued for ${movie?"Radarr":"Sonarr"} · ${it.queue} ahead`,"#3b82f6"];
+  return (movie && MOVIE_STATUS[it.status]) || STATUS[it.status] || [it.status,"#8a93a8"];
+}
+function actionsFor(it){
+  if(!ME.admin){
+    if(it.mine) return it.mine.status==="held" ? `<button class="act undo" data-op="cancel">Cancel request</button>` : "";
+    if(ONITSWAY.has(it.status)) return "";
+    return `<button class="act req" data-op="request">🔭 Request</button>`;
+  }
+  if(DECIDE.has(it.status)) return `<button class="act add" data-op="approve">＋ Add</button><button class="act skip" data-op="skip">✕ Skip</button>`;
+  if(UNDO.has(it.status)) return `<button class="act undo" data-op="undo">↶ Undo</button>`;
+  return "";
+}
+function card(it){
+  const pill=pillFor(it);
+  const poster = it.image ? `<img loading="lazy" src="${esc(it.image)}" alt="" onerror="this.remove()">` : (it.kind==="tv"?"📺":it.kind==="movie"?"🎬":"🎴");
+  const title = it.url ? `<a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.title)}</a>` : esc(it.title);
+  const chips=[];
+  const showMatch = it.match && (S.tab==="foryou" || S.sort==="match");
+  if(showMatch) chips.push(`<span class="chip match" title="${esc(it.match.why||"")}">✨ ${it.match.score}% match</span>`);
+  chips.push(`<span class="chip date">📅 ${when(it.start)}</span>`);
+  if(it.studio) chips.push(`<span class="chip">${esc(it.studio)}</span>`);
+  chips.push(`<span class="chip">${pop(it)}</span>`);
+  const lab=it.labels||[];
+  for(const l of lab.slice(0,6)){ const c=CAT[l.c]||["","#8a93a8"];
+    chips.push(`<span class="chip lab" data-tip="${esc(`<b>${l.t}</b> · ${c[0]}`+(l.d?"\n"+l.d:""))}" style="color:${c[1]};border-color:${c[1]}55;background:${c[1]}14">${esc(l.t)}</span>`); }
+  const labset=new Set(lab.map(l=>l.t.toLowerCase()));
+  for(const g of it.genres.filter(g=>!labset.has(g.toLowerCase())).slice(0,lab.length>3?1:3)) chips.push(`<span class="chip">${esc(g)}</span>`);
+  const reqs = ME.admin && it.requests && it.requests.length ? `<div class="reqs">${it.requests.map(r=>`<span class="rq" title="${esc(r.message||"")}">👤 ${esc(r.name)} · ${RQ[r.status]||r.status}</span>`).join("")}</div>` : "";
+  const why = showMatch && it.match.why ? `<div class="note">Because ${esc(it.match.why)}</div>` : "";
+  const note = why + (ME.admin ? (it.reason?`<div class="note">${esc(it.reason)}</div>`:"") : (it.mine&&it.mine.message?`<div class="note mine">${esc(it.mine.message)}</div>`:""));
+  const right = !ME.admin ? "" : it.kind==="movie"
+    ? `<span class="tvdb ${it.tmdb?"ok":""}">${it.tmdb?`TMDB ${it.tmdb}`:"No TMDB match yet"}</span>`
+    : `<span class="tvdb ${it.tvdb?"ok":""}">${it.tvdb?`TheTVDB ${it.tvdb}`:"Not on TheTVDB yet"}</span>`;
+  return `<div class="card" data-key="${esc(it.key)}">
+    <div class="poster">${poster}<span class="kind ${it.kind}">${it.kind==="tv"?"TV":it.kind==="movie"?(it.anime?"ANIME MOVIE":"MOVIE"):"ANIME"}</span></div>
+    <div class="body">
+      <div class="top"><div class="title">${title}${(it.aka||[]).length?`<span class="aka" data-tip="${esc("<b>Also known as</b>\n"+it.aka.map(n=>"• "+n).join("\n"))}">AKA</span>`:""}</div>
+        ${pill?`<span class="pill" style="color:${pill[1]};border-color:${pill[1]}55;background:${pill[1]}14">${pill[0]}</span>`:""}</div>
+      <div class="chips">${chips.join("")}</div>
+      ${it.overview?`<div class="ov">${esc(it.overview)}</div>`:""}
+      ${note}${reqs}
+      <div class="actions">${actionsFor(it)}${right}</div>
+    </div></div>`;
+}
+
+function renderGrid(){
+  const list=visible();
+  if(!list.length){
+    const elsewhere = S.q && S.tab!=="all" ? S.items.filter(it=>[it.title,...it.alts,it.studio,...it.genres].join(" ").toLowerCase().includes(S.q.trim().toLowerCase())).length : 0;
+    const tasteMsg = {building:"Building your taste profile from your Plex history… check back in a minute.",
+      empty:"No Plex watch history yet, so there's nothing to match against.", off:"Taste matching isn't set up."}[S.data.taste];
+    const msg = (S.tab==="foryou" && !S.q && tasteMsg) ? tasteMsg : elsewhere ? `No matches in this tab, but ${elsewhere} in other tabs. <button class="btn" data-tab="all" style="margin-left:8px">Show in All</button>` : S.q ? "No shows match your search." : (S.tab==="mine" ? "You haven't requested anything yet. Find a show under Coming soon and hit Request." : "Nothing here right now.");
+    $("#grid").innerHTML=`<div class="empty"><div class="e">${S.q?"🔍":"✨"}</div>${msg}</div>`;
+    $("#more").innerHTML=""; return;
+  }
+  $("#grid").innerHTML=list.slice(0,S.shown).map(card).join("");
+  $("#more").innerHTML = list.length>S.shown ? `<button class="btn" id="morebtn">Show more (${list.length-S.shown} left)</button>` : "";
+}
+function renderTypes(){
+  const seen=new Map(); for(const it of S.items) for(const l of it.labels||[]) if(!seen.has(l.t)) seen.set(l.t,l.c);
+  const groups={}; for(const [t,c] of seen) (groups[c]=groups[c]||[]).push(t);
+  const sel=$("#type"); const cur=S.type;
+  sel.innerHTML='<option value="">All types</option>'+Object.keys(CAT).filter(c=>groups[c]).map(c=>
+    `<optgroup label="${CAT[c][0]}">${groups[c].sort().map(t=>`<option ${t===cur?"selected":""}>${esc(t)}</option>`).join("")}</optgroup>`).join("");
+}
+function render(){ _rank=null; renderTypes(); renderHeader(); renderStats(); renderTabs(); renderGrid(); }
+
+const VERB={approve:"Added",skip:"Skipped",undo:"Undid",request:"Requested",cancel:"Cancelled request for"};
+const REVERSE={approve:"undo",skip:"undo",request:"cancel"};
+async function act(key, op, {toast=true}={}){
+  const el=document.querySelector(`.card[data-key="${CSS.escape(key)}"]`);
+  el?.querySelectorAll(".act").forEach(b=>b.disabled=true);
+  const res=await post("/action",{op,key});
+  if(res.error){ showToast(esc(res.error)); el?.querySelectorAll(".act").forEach(b=>b.disabled=false); return; }
+  const it=res.item; if(!it) return;
+  const i=S.items.findIndex(x=>x.key===key); S.items[i]=it;
+  const stays = inTab(TABS.find(t=>t.id===S.tab), it);
+  const done=()=>{ _rank=null; renderStats(); renderTabs(); renderGrid(); };
+  if(el && !stays){ el.classList.add("out"); setTimeout(done,220); } else done();
+  if(toast){
+    const where = op==="request" ? "My requests" : (tabOf(it)?.label || it.status);
+    const rev = REVERSE[op];
+    showToast(`${VERB[op]} <b>${esc(it.title)}</b> → ${esc(where)}`, rev ? ()=>act(key,rev,{toast:false}) : null);
+  }
+  if(op==="request") setTimeout(refresh, 4000);  // filing happens in the background
+}
+
+function showToast(html, undo){
+  const t=document.createElement("div"); t.className="toast";
+  t.innerHTML=`<span>${html}</span>`+(undo?`<button>Undo</button>`:"");
+  if(undo) t.querySelector("button").onclick=()=>{undo(); t.remove();};
+  $("#toasts").appendChild(t); setTimeout(()=>t.remove(),6000);
+  while($("#toasts").children.length>3) $("#toasts").firstChild.remove();
+}
+
+document.addEventListener("click",async e=>{
+  if(e.target.closest("#logout")){ await post("/auth/logout"); location.href="/"; return; }
+  const tab=e.target.closest("[data-tab]");
+  if(tab){ const prev=S.tab; S.tab=tab.dataset.tab;
+    if(S.tab==="foryou"){ S.sortBefore=S.sort; S.sort="match"; $("#sort").value="match"; }
+    else if(prev==="foryou" && S.sortBefore){ S.sort=S.sortBefore; $("#sort").value=S.sort; } localStorage.fs_tab=S.tab; history.replaceState(null,"","#"+S.tab); S.shown=PAGE; render(); return; }
+  const a=e.target.closest(".act"); if(a){ act(a.closest(".card").dataset.key, a.dataset.op); return; }
+  const k=e.target.closest("#kind button");
+  if(k){ S.kind=k.dataset.k; document.querySelectorAll("#kind button").forEach(b=>b.classList.toggle("on",b===k)); S.shown=PAGE; renderGrid(); return; }
+  if(e.target.closest("#morebtn")){ S.shown+=PAGE; renderGrid(); }
+});
+$("#q").addEventListener("input",e=>{ S.q=e.target.value; S.shown=PAGE; renderGrid(); });
+$("#type").addEventListener("change",e=>{ S.type=e.target.value; S.shown=PAGE; renderGrid(); });
+$("#sort").addEventListener("change",e=>{ S.sort=e.target.value; renderGrid(); });
+document.addEventListener("keydown",e=>{ if(e.key==="/" && document.activeElement!==$("#q") && ME){ e.preventDefault(); $("#q").focus(); }
+  if(e.key==="Escape" && document.activeElement===$("#q")){ $("#q").value=""; S.q=""; renderGrid(); $("#q").blur(); } });
+$("#run").addEventListener("click",async()=>{
+  await post("/action",{op:"run"});
+  S.data.running=true; renderHeader(); showToast("Scraping AniList and TMDB… the page updates when it's done");
+  const poll=setInterval(async()=>{ const r=await (await fetch("/api/items")).json();
+    if(!r.running){ clearInterval(poll); S.data=r; S.items=r.items; render(); showToast("Scrape and match finished"); } },5000);
+});
+// floating tooltip for [data-tip] (tag descriptions, also-known-as names); kept on screen
+(function(){
+  const tip=$("#tip"); let cur=null;
+  // data-tip holds escaped text plus <b> tags we add ourselves; allow only <b>
+  const render=t=>esc(t).replace(/&lt;(\/?)b&gt;/g,"<$1b>");
+  document.addEventListener("mouseover",e=>{
+    const el=e.target.closest("[data-tip]"); if(el===cur) return; cur=el;
+    if(!el){ tip.classList.remove("on"); return; }
+    tip.innerHTML=render(el.dataset.tip); tip.classList.add("on");
+    const r=el.getBoundingClientRect(), w=tip.offsetWidth, h=tip.offsetHeight;
+    let x=Math.min(Math.max(8,r.left), innerWidth-w-8), y=r.top-h-8;
+    if(y<8) y=r.bottom+8;
+    tip.style.left=x+"px"; tip.style.top=y+"px";
+  });
+  document.addEventListener("scroll",()=>{ tip.classList.remove("on"); cur=null; },{passive:true});
+})();
+boot();
+
+/* ---------- night sky: drifting, twinkling stars; the mouse (or tilting a phone) looks around ---------- */
+(function sky(){
+  const cv = document.getElementById("sky"), cx = cv.getContext("2d");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const TINTS = ["#ffffff","#dbe4ff","#c7d2ff","#bfdbfe","#ddd6fe","#a5f3fc"];
+  // depth layers: far stars are small, dim and barely move; near ones are bigger and shift more
+  const LAYERS = [{n:.00028, r:[.35,.85],a:[.3,.7],  par:6,  drift:.004},
+                  {n:.00011, r:[.6,1.3], a:[.5,.9],  par:16, drift:.009},
+                  {n:.00003, r:[1,2],    a:[.7,1],   par:34, drift:.018}];
+  let W=0, H=0, dpr=1, stars=[], nebulae=[], meteors=[], t0=performance.now();
+  const look = {x:0, y:0, tx:0, ty:0};   // where the "telescope" points (-1..1), eased
+  let warp = 0, warpTo = 0, tint = null, tintUntil = 0, storm = 0;   // easter-egg effects
+  let pan = 0;                           // slow sky rotation
+  const rnd = (a,b) => a + Math.random()*(b-a);
+
+  function build(){
+    dpr = Math.min(window.devicePixelRatio||1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W*dpr; cv.height = H*dpr; cx.setTransform(dpr,0,0,dpr,0,0);
+    const area = (W+160)*(H+160);
+    stars = [];
+    LAYERS.forEach((L,li) => { for(let i=0;i<area*L.n;i++) stars.push({
+      x:rnd(-80,W+80), y:rnd(-80,H+80), r:rnd(...L.r), a:rnd(...L.a), li,
+      tw:rnd(.4,1.6), ph:rnd(0,Math.PI*2), c:TINTS[Math.random()*TINTS.length|0],
+      glint: li===2 && Math.random()<.35 }); });
+    nebulae = [{x:.18,y:.22,r:.42,c:"139,92,246",a:.10},{x:.82,y:.18,r:.36,c:"59,130,246",a:.09},
+               {x:.6,y:.78,r:.5,c:"56,189,248",a:.05}];
+  }
+  function meteor(){
+    const fromLeft = Math.random()<.5, ang = rnd(.25,.55);
+    meteors.push({x:fromLeft?rnd(-50,W*.5):rnd(W*.5,W+50), y:rnd(-30,H*.35),
+      vx:(fromLeft?1:-1)*Math.cos(ang)*rnd(9,14), vy:Math.sin(ang)*rnd(9,14), life:0, max:rnd(45,75)});
+  }
+  function frame(now){
+    const t = (now - t0)/1000;
+    look.x += (look.tx - look.x)*.04; look.y += (look.ty - look.y)*.04;
+    if(!still) pan += .016 + warp*2.2;
+    warp += (warpTo - warp)*.05;
+    if(tint && now > tintUntil) tint = null;
+    cx.clearRect(0,0,W,H);
+    for(const n of nebulae){   // faint coloured haze, moves with the farthest layer
+      const x = n.x*W - look.x*4, y = n.y*H - look.y*4, r = n.r*Math.max(W,H);
+      const g = cx.createRadialGradient(x,y,0,x,y,r);
+      g.addColorStop(0,`rgba(${n.c},${n.a})`); g.addColorStop(1,`rgba(${n.c},0)`);
+      cx.fillStyle = g; cx.fillRect(0,0,W,H);
+    }
+    const SW = W+160, SH = H+160;
+    for(const s of stars){
+      const L = LAYERS[s.li];
+      let x = s.x - look.x*L.par - pan*L.drift*60, y = s.y - look.y*L.par + pan*L.drift*14;
+      x = ((x+80)%SW+SW)%SW - 80; y = ((y+80)%SH+SH)%SH - 80;
+      const tw = still ? 1 : .55 + .45*Math.sin(t*s.tw + s.ph);
+      const a = s.a*tw;
+      const col = tint || s.c;
+      if(warp > .02){               // lightspeed: stars stretch away from the centre
+        const k = warp*(.12 + s.li*.1);
+        cx.globalAlpha = Math.min(1, a + warp*.5); cx.strokeStyle = col; cx.lineWidth = s.r*1.3; cx.lineCap = "round";
+        cx.beginPath(); cx.moveTo(x,y); cx.lineTo(x + (x-W/2)*k, y + (y-H/2)*k); cx.stroke();
+        continue;
+      }
+      cx.globalAlpha = a; cx.fillStyle = col;
+      cx.beginPath(); cx.arc(x,y,s.r,0,Math.PI*2); cx.fill();
+      if(s.glint && a>.75){      // the brightest near stars get a soft cross-shaped sparkle
+        const k = s.r*5*(a-.6);
+        cx.globalAlpha = (a-.7)*1.6; cx.strokeStyle = s.c; cx.lineWidth = .6;
+        cx.beginPath(); cx.moveTo(x-k,y); cx.lineTo(x+k,y); cx.moveTo(x,y-k); cx.lineTo(x,y+k); cx.stroke();
+      }
+    }
+    if(storm > now){ if(Math.random() < .12 && meteors.length < 14) meteor(); }
+    else if(!still && Math.random() < .0022 && meteors.length < 2) meteor();
+    for(let i=meteors.length-1;i>=0;i--){
+      const m = meteors[i]; m.life++; m.x += m.vx; m.y += m.vy;
+      const fade = Math.sin(Math.PI*m.life/m.max);
+      const g = cx.createLinearGradient(m.x,m.y,m.x-m.vx*9,m.y-m.vy*9);
+      g.addColorStop(0,`rgba(224,242,254,${.9*fade})`); g.addColorStop(1,"rgba(56,189,248,0)");
+      cx.globalAlpha = 1; cx.strokeStyle = g; cx.lineWidth = 1.6; cx.lineCap = "round";
+      cx.beginPath(); cx.moveTo(m.x,m.y); cx.lineTo(m.x-m.vx*9,m.y-m.vy*9); cx.stroke();
+      if(m.life >= m.max) meteors.splice(i,1);
+    }
+    cx.globalAlpha = 1;
+    if(!still) raf = requestAnimationFrame(frame);
+  }
+  let raf = 0;
+  function start(){ cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
+  addEventListener("resize", () => { build(); if(still) frame(performance.now()); });
+  addEventListener("pointermove", e => { look.tx = (e.clientX/W)*2-1; look.ty = (e.clientY/H)*2-1; }, {passive:true});
+  addEventListener("deviceorientation", e => {
+    if(e.gamma==null) return;
+    look.tx = Math.max(-1,Math.min(1,e.gamma/30)); look.ty = Math.max(-1,Math.min(1,(e.beta-45)/30));
+  }, {passive:true});
+  document.addEventListener("visibilitychange", () => { if(document.hidden) cancelAnimationFrame(raf); else if(!still) start(); });
+  build(); start();
+  window.SKY = {
+    warp(ms=2600){ if(still) return; warpTo = 1; setTimeout(()=>warpTo = 0, ms); },
+    tint(color, ms=6000){ tint = color; tintUntil = performance.now() + ms; if(still) frame(performance.now()); },
+    storm(ms=9000){ if(still) return; storm = performance.now() + ms; },
+  };
+})();
+
+/* ---------- easter eggs ---------- */
+(function eggs(){
+  const toast = (h) => typeof showToast === "function" && showToast(h);
+  const flash = (el, cls, ms=1200) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(()=>el.classList.remove(cls), ms); };
+
+  // Konami code: jump to lightspeed
+  const KONAMI = ["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];
+  let kp = 0;
+  document.addEventListener("keydown", e => {
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    kp = (k === KONAMI[kp]) ? kp + 1 : (k === KONAMI[0] ? 1 : 0);
+    if(kp === KONAMI.length){ kp = 0; SKY.warp(3200); toast("🚀 Jumping to lightspeed… hold on to your popcorn."); }
+  });
+
+  // secret phrases in the search box
+  const PHRASES = [
+    [/^(it'?s )?over 9,?000!?$/, () => { const n = S.items.length; flash(document.body,"shake",500);
+        toast(n > 9000 ? `📟 Scouter reading: <b>${n}</b>. It's over 9000!` : `📟 Scouter reading: <b>${n}</b> shows. Not over 9000… yet.`); }],
+    [/^bankai!?$/, () => { SKY.tint("#ff3b3b", 6500); toast("⚔️ <b>Bankai!</b> The sky turns crimson."); }],
+    [/^(great scott!?|88 ?mph)$/, () => { SKY.warp(1800); S.sort="date"; $("#sort").value="date"; renderGrid();
+        toast("⚡ <b>Great Scott!</b> Jumped to release-date order. Where we're going, we don't need roads."); }],
+    [/^do a barrel roll!?$/, () => flash(document.body,"roll",1100)],
+    [/^omae wa mou shindeiru\.?$/, () => setTimeout(()=>{ flash(document.body,"shake",500); toast("💥 <b>NANI?!</b>"); }, 700)],
+    [/^plus ultra!?$/, () => { flash(document.body,"ultra",900); toast("💪 Go beyond! <b>PLUS ULTRA!</b>"); }],
+    [/^(believe it!?|dattebayo!?)$/, () => toast("🍥 Believe it! A request never gives up: it waits until the show is listed.")],
+    [/^i'?ll be back\.?$/, () => toast("🕶️ Foreseerr will be back… every 12 hours, to scan the sky again.")],
+    [/^may the force be with you\.?$/, () => { SKY.warp(2000); toast("✨ …and with your watchlist. Always."); }],
+  ];
+  document.addEventListener("input", e => {
+    if(e.target.id !== "q") return;
+    const v = e.target.value.trim().toLowerCase();
+    const hit = PHRASES.find(([re]) => re.test(v));
+    if(!hit) return;
+    hit[1]();
+    setTimeout(()=>{ if(e.target.value.trim().toLowerCase() === v){ e.target.value = ""; S.q = ""; renderGrid(); } }, 900);
+  });
+
+  // click the logo 5 times: eyepiece mode (Esc or click again to leave)
+  const eye = document.getElementById("eyepiece");
+  let clicks = 0, clickT = 0;
+  document.addEventListener("click", e => {
+    if(!e.target.closest(".logo")) return;
+    if(eye.classList.contains("on")){ eye.classList.remove("on"); return; }
+    clicks = (performance.now() - clickT < 700) ? clicks + 1 : 1; clickT = performance.now();
+    if(clicks >= 5){ clicks = 0; eye.classList.add("on"); toast("🔭 Eyepiece mode. Press <b>Esc</b> to look up."); }
+  });
+  document.addEventListener("pointermove", e => { eye.style.setProperty("--ex", e.clientX+"px"); eye.style.setProperty("--ey", e.clientY+"px"); }, {passive:true});
+  document.addEventListener("keydown", e => { if(e.key === "Escape") eye.classList.remove("on"); });
+
+  // seven star orbs: one drifts past now and then; collect all seven for a wish
+  const KEY = "fs_orbs", got = () => +(localStorage.getItem(KEY) || 0);
+  const starSvg = n => { const pts = [[0,0],[-6,-5],[6,-5],[-6,5],[6,5],[0,-8],[0,8]].slice(0,n);
+    return `<svg width="34" height="34" viewBox="-17 -17 34 34">${pts.map(([x,y])=>`<path transform="translate(${x*(n>1?1:0)},${y*(n>1?1:0)}) scale(${n>4?.5:.65})" d="M0-5l1.5 3.3 3.6.4-2.7 2.4.8 3.5L0 2.8-3.2 4.6l.8-3.5-2.7-2.4 3.6-.4z" fill="#d61f1f"/>`).join("")}</svg>`; };
+  function tray(){
+    let t = document.querySelector(".orbs");
+    const n = got();
+    if(!n){ t && t.remove(); return; }
+    if(!t){ t = document.createElement("div"); t.className = "orbs"; t.title = "Star orbs found"; document.body.appendChild(t); }
+    t.innerHTML = Array.from({length:7}, (_,i) => `<i class="${i<n?"":"no"}"></i>`).join("");
+  }
+  function spawn(){
+    if(document.hidden || document.querySelector(".orb") || !ME) return;
+    const n = got() + 1;
+    const o = document.createElement("button");
+    o.className = "orb"; o.title = "?"; o.innerHTML = starSvg(n);
+    const fromLeft = Math.random() < .5, y = 90 + Math.random()*(innerHeight-220);
+    o.style.top = y+"px"; o.style.left = (fromLeft ? -40 : innerWidth+10)+"px";
+    document.body.appendChild(o);
+    const dur = 16000, x0 = fromLeft ? -40 : innerWidth+10, x1 = fromLeft ? innerWidth+10 : -40, t0 = performance.now();
+    (function move(t){ if(!o.isConnected) return; const p = (t-t0)/dur; if(p>=1){ o.remove(); return; }
+      o.style.left = (x0 + (x1-x0)*p)+"px"; requestAnimationFrame(move); })(t0);
+    o.addEventListener("click", () => {
+      o.remove();
+      if(n >= 7){
+        localStorage.removeItem(KEY); tray(); SKY.storm(10000); SKY.tint("#ffd36b", 10000);
+        toast("🐉 All seven star orbs! Your wish is granted: a meteor shower, just for you.");
+      } else {
+        localStorage.setItem(KEY, n); tray();
+        toast(`🟠 You found the ${n}-star orb! (${n}/7)`);
+      }
+    });
+  }
+  tray();
+  SKY.orb = spawn;   // for testing from the console
+  setInterval(() => { if(Math.random() < .2) spawn(); }, 30000);   // about one every 2½ minutes
+})();
+</script>
+</body>
+</html>
