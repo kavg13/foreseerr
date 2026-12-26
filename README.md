@@ -1,28 +1,76 @@
-# Foreseerr
+<p align="center">
+  <img src="app/static/banner.webp" alt="Foreseerr" width="820">
+</p>
 
-**Spot it before it's out.**
+<h3 align="center">Spot it before it's out.</h3>
 
-Foreseerr watches for anime, TV shows and movies that have been *announced* but aren't listed
-anywhere your *arr stack can use yet. It lets you (and your Plex friends) say "I want that"
-early, then hands it to Sonarr, Radarr and Seerr the moment they can take it. It works
-alongside Seerr, Sonarr and Radarr, not instead of them.
+<p align="center">
+  Request anime, TV shows and movies the day they're <i>announced</i>.<br>
+  Foreseerr hands them to Sonarr, Radarr and Seerr the moment those can take them.
+</p>
 
-- **Spotted:** new announcements from AniList, MyAnimeList and TMDB.
-- **Requested:** you approve them (Discord DM or the web page); friends sign in with Plex and
-  hit Request.
-- **Delivered:** approved shows go into Sonarr as soon as TheTVDB lists them, movies into
-  Radarr, and friends' requests are filed in Seerr under their own account.
+<p align="center">
+  <img src="https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12">
+  <img src="https://img.shields.io/badge/dependencies-none-8b5cf6" alt="No dependencies">
+  <img src="https://img.shields.io/badge/docker-ready-2496ED?logo=docker&logoColor=white" alt="Docker">
+  <img src="https://img.shields.io/badge/license-MIT-3b82f6" alt="MIT license">
+</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/Sonarr-35c5f4?logo=sonarr&logoColor=white" alt="Sonarr">
+  <img src="https://img.shields.io/badge/Radarr-ffc230?logo=radarr&logoColor=black" alt="Radarr">
+  <img src="https://img.shields.io/badge/Seerr-6366f1" alt="Seerr">
+  <img src="https://img.shields.io/badge/Plex-ebaf00?logo=plex&logoColor=black" alt="Plex">
+  <img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="Discord">
+  <img src="https://img.shields.io/badge/Tautulli-e5a00d" alt="Tautulli">
+</p>
+
+---
+
+Foreseerr watches for shows and movies that have been announced but aren't listed anywhere
+your *arr stack can use yet. You (and your Plex friends) can say "I want that" early, and it
+takes care of the rest. It works **alongside** Seerr, Sonarr and Radarr, not instead of them.
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <h3>🔭 Spotted</h3>
+      New announcements from <b>AniList</b>, <b>MyAnimeList</b> and <b>TMDB</b>, often months
+      before Sonarr or Seerr can see them.
+    </td>
+    <td width="33%" valign="top">
+      <h3>✋ Requested</h3>
+      Approve with a ✅ in a <b>Discord DM</b> or on the web page. Friends sign in with
+      <b>Plex</b> and hit Request.
+    </td>
+    <td width="33%" valign="top">
+      <h3>📥 Delivered</h3>
+      Shows go to <b>Sonarr</b> the day TheTVDB lists them, movies to <b>Radarr</b>, and
+      friends' requests to <b>Seerr</b> under their own account.
+    </td>
+  </tr>
+</table>
 
 Nobody has to remember to search for a show again months later.
 
-## Why it exists
+## 📸 Screenshots
+
+<p align="center">
+  <img src="docs/screenshot-desktop.webp" alt="Foreseerr on desktop" width="100%">
+</p>
+<p align="center">
+  <img src="docs/screenshot-signin.webp" alt="Sign-in page" width="58%">
+  &nbsp;
+  <img src="docs/screenshot-mobile.webp" alt="Foreseerr on a phone" width="27%">
+</p>
+
+## 💡 Why it exists
 
 Sonarr only gets show data from TheTVDB (through its own metadata server), and Seerr uses
 TMDB. A show announced today often isn't on either for months, so you can't request it.
 Neither app can be pointed at another database, and made-up IDs would clash with the real
 entries later. So Foreseerr keeps its own watchlist and waits for the real listing.
 
-## Requirements
+## 🧰 Requirements
 
 | | |
 |---|---|
@@ -31,12 +79,12 @@ entries later. So Foreseerr keeps its own watchlist and waits for the real listi
 | **Plex** | required: people sign in with their Plex account |
 | **Radarr** | optional: movies |
 | **Tautulli** | optional: the "For you" tab |
-| **A Discord bot** | optional: approval DMs and requester messages ([see below](#discord)) |
+| **A Discord bot** | optional: approval DMs and requester messages ([see below](#-discord)) |
 | **SMTP** | optional: email for requesters who haven't linked Discord |
 
 It's pure Python (standard library only) and stores everything in one SQLite file.
 
-## Quick start (Docker Compose)
+## 🚀 Quick start (Docker Compose)
 
 ```sh
 git clone <this repo> foreseerr && cd foreseerr
@@ -56,7 +104,7 @@ are named `Foreseerr: anime`, `Foreseerr: TV`, `Foreseerr: movies` and optionall
 > on **Disabled**. Shows leave Foreseerr's lists once they've been added. With cleaning
 > turned on, Sonarr/Radarr would delete them again. Foreseerr logs a warning if it's on.
 
-## Security
+## 🔒 Security
 
 Foreseerr is meant to be reachable from the internet so friends can use it. Before you
 expose it:
@@ -81,7 +129,7 @@ How access works:
 - Only `/`, `/health`, `/static/*`, `/manifest.json` and the sign-in routes work without a
   session. `/health` shows item counts only.
 
-## Discord
+## 💬 Discord
 
 > **About the original setup.** Foreseerr was built for a server that already runs a
 > **custom Discord bot** (called "Plex Bot", not part of this repo). That bot already
@@ -117,7 +165,7 @@ original setup has its own bot.
 **Without Discord** everything still works. New announcements wait in the web page's "To
 decide" tab, and requesters get email (if SMTP is set) or no message.
 
-## Sign-in and roles
+## 👥 Sign-in and roles
 
 - **Sign in with Plex** uses the same PIN flow as Seerr. Plex accounts that aren't Seerr users
   are told to sign in to Seerr first, or to ask `ADMIN_NAME` to import them.
@@ -126,7 +174,7 @@ decide" tab, and requesters get email (if SMTP is set) or no message.
 - **Friends** see upcoming shows (minus ones you already have) with a **Request** button, plus
   "My requests". They can cancel a request until it's been filed.
 
-## Friends' requests
+## 🙋 Friends' requests
 
 1. A request is held until TMDB and TheTVDB both list the show (and, for a new season, until
    TMDB lists that season). The requester is told it will be sent to Seerr once it's listed.
@@ -138,7 +186,7 @@ decide" tab, and requesters get email (if SMTP is set) or no message.
 
 Movies are usually filed right away, since TMDB lists movies when they're announced.
 
-## How it works
+## ⚙️ How it works
 
 1. **Scrape** (every 12 h)
    - Anime: every not-yet-released TV, TV short and ONA series on AniList, plus MyAnimeList
@@ -173,7 +221,7 @@ Movies are usually filed right away, since TMDB lists movies when they're announ
    - Once Sonarr/Radarr has it, it leaves the list, and the original DM gets an "✅ Added"
      reply.
 
-## Extras
+## ✨ Extras
 
 - **Drip-feed:** each list serves at most `DRIP_BATCH` (10) items, oldest first, and syncs
   every `DRIP_EVERY_MIN` (15) minutes while more are waiting. A big batch is added
@@ -192,7 +240,7 @@ Movies are usually filed right away, since TMDB lists movies when they're announ
 - **Undo:** puts an item back where it was before the decision.
 - A few easter eggs. 🔭
 
-## Statuses
+## 🏷️ Statuses
 
 | Status | Meaning |
 |---|---|
@@ -209,7 +257,7 @@ Movies are usually filed right away, since TMDB lists movies when they're announ
 | `cancelled` | The show was cancelled |
 | `expired` | Approved, but it aired over 120 days ago and was never listed |
 
-## Settings (environment)
+## 🛠️ Settings (environment)
 
 | Variable | Default | |
 |---|---|---|
@@ -228,7 +276,7 @@ Movies are usually filed right away, since TMDB lists movies when they're announ
 | `RADARR_PROFILE` / `RADARR_MIN_AVAILABILITY` | 1 / inCinemas | |
 | `MOVIE_MIN_POPULARITY` / `MOVIE_MIN_POPULARITY_DM` | 3 / 4 | TMDB popularity to track / to DM a movie |
 | `MOVIE_EXCLUDE_GENRES` | Documentary,TV Movie | |
-| `DISCORD_TOKEN`, `ADMIN_DISCORD_ID` | | approval DMs ([Discord](#discord)) |
+| `DISCORD_TOKEN`, `ADMIN_DISCORD_ID` | | approval DMs ([Discord](#-discord)) |
 | `BOT_NAME` | | the bot's name, used in messages and on the page |
 | `ADMIN_NAME` | the admin | who users are told to ask |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_LOGIN`, `SMTP_PASSWORD`, `SMTP_FROM` | port 587 | email for requesters without Discord |
@@ -252,7 +300,7 @@ Movies are usually filed right away, since TMDB lists movies when they're announ
 | `DRY_RUN` | false | no DMs and no Sonarr/Radarr changes |
 | `KUMA_PUSH_URL` | | optional Uptime Kuma push monitor |
 
-## Tests
+## 🧪 Tests
 
 ```sh
 python -m unittest discover -s tests -t .
@@ -260,6 +308,6 @@ python -m unittest discover -s tests -t .
 
 The tests never touch the network.
 
-## License
+## 📄 License
 
 MIT
