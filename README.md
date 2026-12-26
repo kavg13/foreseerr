@@ -14,6 +14,7 @@
   <img src="https://img.shields.io/badge/dependencies-none-8b5cf6" alt="No dependencies">
   <img src="https://img.shields.io/badge/docker-ready-2496ED?logo=docker&logoColor=white" alt="Docker">
   <img src="https://img.shields.io/badge/license-MIT-3b82f6" alt="MIT license">
+  <a href="https://ko-fi.com/openmindgaming"><img src="https://img.shields.io/badge/support-Ko--fi-FF5E5B?logo=kofi&logoColor=white" alt="Support on Ko-fi"></a>
 </p>
 <p align="center">
   <img src="https://img.shields.io/badge/Sonarr-35c5f4?logo=sonarr&logoColor=white" alt="Sonarr">
@@ -307,6 +308,15 @@ python -m unittest discover -s tests -t .
 ```
 
 The tests never touch the network.
+
+## ☕ Support
+
+Foreseerr is free and always will be. If it saves you from hunting down shows months after
+they were announced, you can buy me a coffee:
+
+<p>
+  <a href="https://ko-fi.com/openmindgaming"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi"></a>
+</p>
 
 ## 📄 License
 
