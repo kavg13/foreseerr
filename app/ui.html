@@ -182,6 +182,44 @@ select{height:38px;border-radius:11px;border:1px solid var(--line);background:va
 .ultra .stat{animation:ultra .9s ease-out}
 @keyframes ultra{40%{transform:translateY(-6px) scale(1.04);box-shadow:0 0 30px rgba(56,189,248,.5)}}
 #sky{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;display:block}
+
+/* ---------- phones ---------- */
+.run-sm{display:none}
+@media (max-width:640px){
+  .hbar{flex-wrap:wrap;gap:8px 10px;padding:10px 14px}
+  .logo .mark{width:30px;height:30px}
+  .logo{font-size:16px}
+  .meta{order:5;flex:1 0 100%;flex-wrap:nowrap;gap:12px;font-size:11.5px;white-space:nowrap;overflow:hidden}
+  .meta:empty{display:none}
+  #run{height:34px;width:34px;padding:0;justify-content:center;border-radius:50%}
+  #run .run-lg{display:none}
+  #run .run-sm{display:inline;font-size:17px;line-height:1}
+  #run.running .run-sm{display:none}
+  .me{gap:6px;padding:3px 4px 3px 3px}
+  .me .nm,.me .role{display:none}
+  .me img,.me .av{width:28px;height:28px}
+  .wrap{padding:0 12px 48px}
+  .intro{margin-top:14px;font-size:13px}
+  .stats{grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0 14px}
+  .stat{padding:9px 12px;border-radius:12px}
+  .stat .n{font-size:20px}
+  .stat:last-child:nth-child(odd){grid-column:1/-1}
+  .stat .l{font-size:11.5px;line-height:1.25}
+  .toolbar{gap:8px;margin-bottom:12px}
+  .tabs{flex:1 0 100%;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{padding:7px 10px}
+  .search{flex:1 0 100%;min-width:0}
+  .seg{flex:1 0 100%}
+  .seg button{flex:1;padding:7px 4px}
+  #type,#sort{flex:1 1 0;min-width:0}
+  .grid{grid-template-columns:1fr;gap:10px}
+  .card{gap:11px;padding:10px;min-height:0}
+  .poster{flex-basis:84px;height:122px}
+  .title{font-size:14.5px}
+  .chips{gap:5px}
+  .actions{flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
@@ -214,7 +252,7 @@ select{height:38px;border-radius:11px;border:1px solid var(--line);background:va
     <div class="logo"><img class="mark" src="/static/icon-64.png" alt=""><div class="words"><span class="name">Foreseerr</span><span class="tag">Spot it before it's out.</span></div></div>
     <div class="meta" id="meta"></div>
     <div class="spacer"></div>
-    <button class="btn primary hide" id="run"><span class="spin"></span><span id="runl">Scrape &amp; match now</span></button>
+    <button class="btn primary hide" id="run" title="Scrape &amp; match now"><span class="spin"></span><span id="runl" class="run-lg">Scrape &amp; match now</span><span class="run-sm" aria-hidden="true">↻</span></button>
     <div class="me" id="me"></div>
   </div>
 </header>
